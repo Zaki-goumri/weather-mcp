@@ -29,9 +29,19 @@ server.tool(
   "get_alerts",
   "Get weather alerts for a state",
   {
-    state: z.string().length(2).describe("Two-letter state code (e.g. CA, NY)"),
+    state: z.string().describe("Two-letter state code (e.g. CA, NY)"),
   },
   async ({ state }) => {
+    if (state.length !== 2) {
+      return {
+        content: [
+          {
+            type: "text",
+            text: "Invalid state code. Please provide a two-letter state code (e.g. CA, NY).",
+          },
+        ],
+      };
+    }
     const stateCode = state.toUpperCase();
     const alertsUrl = `${NWS_API_BASE}/alerts?area=${stateCode}`;
     const alertsData = await makeNWSRequest<AlertsResponse>(alertsUrl);
